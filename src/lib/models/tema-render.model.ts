@@ -1,3 +1,6 @@
+/** Positions supplied by the host; the renderer does not calculate stars. */
+export interface FixedStarMarker {readonly id:number; readonly longitude:number; readonly magnitude:number|null;}
+
 export class TemaRender {
   public dataora: string;
   public as: number;
@@ -5,6 +8,7 @@ export class TemaRender {
   public mc: number;
   public ic: number;
   public planets: any;
+  public fixedStars?: readonly FixedStarMarker[];
   public ascendenze?: any;
   public sinodi?: any;
   public letture?: any;

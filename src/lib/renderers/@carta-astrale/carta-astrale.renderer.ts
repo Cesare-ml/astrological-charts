@@ -10,6 +10,7 @@ import { OggettiSempliciRender } from '../oggetti-semplici.renderer';
 import { stopSceneAnimations } from '../scene-animations';
 import { MarcatoriAssiRender } from '../moduli/marcatori-assi.renderer';
 import { ProiezioniZodiacaliRender } from '../moduli/proiezioni-zodiacali.renderer';
+import { createFixedStarRing } from '../moduli/fixed-stars.renderer';
 
 // ---------------------------
 // Stato globale per tutti i renderer
@@ -270,10 +271,11 @@ export function calcolaDiametri(opzioni, temaRender, temaRenderTransiti, temaRen
 // ---------------------------
 // Funzioni helper modulari
 // ---------------------------
-/*
 async function creaStelle(stato: StatoCartaAstrale) {
-    return await StelleFisseRender.getAnelloStelleFisse(stato);
-}*/
+    const stars=stato.temaRender?.fixedStars;
+    if(!Array.isArray(stars) || !stars.length) return null;
+    return createFixedStarRing(stars,stato.asc,stato.diametri.diametroAnelloSegni / 2 + .12);
+}
 
 async function creaSegni(stato: StatoCartaAstrale) {
     const group = await SegniRender.getAnelloSegni(
@@ -530,7 +532,7 @@ export async function CartaAstraleCreaScena(opzioni, temaRender, temaRenderTrans
 
     // Aggiungi tutti i moduli principali
     const moduli = [
-        //creaStelle,
+        creaStelle,
         creaTransiti,
         creaSegni,
         creaElementiCelesti,

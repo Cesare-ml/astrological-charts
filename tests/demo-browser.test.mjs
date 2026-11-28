@@ -47,19 +47,29 @@ test('Angular demo renders every chart and skin, exports PNG and reports missing
   const imageHashes = new Map();
   const referenceScreenshots = new Map();
   async function ready() {
-    await page.waitForFunction(() => {
+    // Let zoneless Angular flush an event before observing the render status.
+    await page.evaluate(() => new Promise(resolve => {
+      let finished=false;
+      const done=()=>{if(!finished) {finished=true;resolve();}};
+      requestAnimationFrame(() => requestAnimationFrame(done));
+      setTimeout(done,100); // Headless Firefox can throttle animation frames.
+    }));
+    const status = await page.waitForFunction(() => {
       const status = document.querySelector('[data-testid=status]')?.textContent || '';
-      return /Rendered|Rendering failed/.test(status) && !document.querySelector('#mode')?.disabled;
+      return /Rendered|Rendering failed/.test(status) && !document.querySelector('#mode')?.disabled ? status : false;
     }, {timeout: 30000});
-    const status = await page.locator('[data-testid=status]').textContent();
-    assert.match(status, /Rendered/, status);
+    const value=await status.jsonValue();
+    assert.match(value, /Rendered/, value);
   }
   try {
     await page.goto('http://127.0.0.1:4200/', {waitUntil: 'domcontentloaded'});
     await ready();
     assert.equal(await page.locator('[data-testid="skin-option"]').count(), skins.length,
       'the chart stage must expose a quick selection for every supported skin');
-    await page.locator('[data-skin="dark"]').click(); await ready();
+    await page.locator('[data-skin="dark"]').click();
+    // Angular's zoneless change detection can update the DOM on a later frame.
+    await page.waitForFunction(() => document.querySelector('#skin')?.value === 'dark');
+    await ready();
     assert.equal(await page.locator('#skin').inputValue(), 'dark',
       'quick selection must synchronize the native skin selector');
     assert.equal(await page.locator('[data-skin="dark"]').getAttribute('aria-pressed'), 'true',
