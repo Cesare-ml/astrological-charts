@@ -9,6 +9,14 @@ The isolated library builds with the lockfile on Windows and Node 22.18.0. The r
 - `tslib` is a runtime dependency, while `@types/three` and the Angular compiler/build packages are development dependencies.
 - `package.json` stays **private**. Do not publish to npm.
 
+On 28 November 2026 the development-only `sharp` dependency was pinned to
+`0.35.5` to pick up fixes for vulnerable bundled image libraries. The change
+does not add `sharp` to the renderer's runtime dependencies. The accompanying
+lockfile audit still reported 21 moderate development dependency findings,
+rooted in `glob`, `minimatch` and `uuid`; the proposed automatic remedies change
+major Angular tooling versions and require a separate compatibility review.
+Audit results are time-dependent and do not replace re-running `npm audit`.
+
 ## Commands (run in a clean checkout)
 
 ```bash
