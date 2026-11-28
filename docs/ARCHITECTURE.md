@@ -21,6 +21,10 @@ Astrology calculation result (TemaRender)
 
 The library does not independently calculate the full astronomical ephemeris or interpretation. It depends on precomputed planetary positions and house inputs. Some aspect selection and derived visual elements are computed during rendering.
 
+An optional bounded [fixed-star layer](FIXED_STAR_MARKERS.md) renders only
+host-supplied positions; the host owns filtering, catalogue rights and any
+astronomical or contact computation.
+
 ## Components and current coupling
 
 - `src/public-api.ts` exports render service, models, skin manager and basic Three.js primitives.
